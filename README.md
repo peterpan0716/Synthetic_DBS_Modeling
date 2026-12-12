@@ -18,7 +18,7 @@ It does not contain the NIfTI volumes: the 2 × 250 VTAs, the 2 × 1,000 sweet-s
 
 | Step | What it does | Script(s) | Output in this repo |
 |---|---|---|---|
-| 1 | Generate 250 synthetic VTAs in the left STN, flip them to the right, and combine each pair into a bilateral seed | `code/01_vta_generation/generate_vtas.m` (Step 1 calls `ea_gen_pseudovtas.m`), `combine_bilateral_vtas.m`, `extract_vta_centroids_[left|right].m` | `data/vtas/VTA_[L|R]_Centroids_MNI.csv` |
+| 1 | Generate 250 synthetic VTAs in the left STN, flip them to the right, and combine each pair into a bilateral seed | `code/01_vta_generation/generate_vtas.m` (Step 1 calls `ea_gen_pseudovtas.m`), `combine_bilateral_vtas.m`, `extract_vta_centroids_left/right.m` | `data/vtas/VTA_L/R_Centroids_MNI.csv` |
 | 2 | Generate 1,000 synthetic sweet-spots: spheres of radius 4.15 mm smoothed with a 1.5 mm kernel, sampled in the left STN and flipped non-linearly to the right | `code/02_sweetspot_generation/generate_sweetspots.m`, `compute_sweetspot_centroids.m` | `data/sweetspots/`, `data/csv/sweetspot_centroids_MNI.csv` |
 | 3 | Compute a synthetic improvement score for every VTA × sweet-spot pair | `code/03_improvement_scores/ea_gen_pseudoimprovements.m`, `compute_improvement_scores.m` | `data/improvement_scores/`, `data/csv/improvement_scores_*.csv` |
 | 4 | Seed-based FC map for each of the 250 combined VTA seeds (Lead Connectome Mapper, GSP 1000); stack into `FC_col.mat`; voxel-wise Pearson correlation between the 250 FC maps and the 250 improvement scores, giving one R-map per sweet-spot | `code/04_rmap/run_fc_batch.m` → `lead_connectome_mapper_jobs/lcm_job_[unix|windows].m`; `build_fc_matrix.m` (builds `FC_col.mat`); `compute_rmaps.m` + `compute_rmap.m` | (NIfTIs not included) |
