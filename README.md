@@ -38,36 +38,9 @@ It does not contain the NIfTI volumes: the 2 × 250 VTAs, the 2 × 1,000 sweet-s
 | Fig. 5: Neurosynth decoding | `06_figures/fig5_neurosynth/prepare_neurosynth_maps.m` + the Neurosynth web decoder |
 | Fig. 6: PD response map | `06_figures/fig6_pd_map/correlate_pc_maps_pd.m` (spatial correlations), `regress_pd_on_pc_maps.m` (linear model), `reconstruct_pd_map.m` (reconstructed map). The PD map (Sobesky et al.) is not ours to redistribute; obtain it from Lead-DBS / the original authors. |
 | Fig. S1: thresholding at 0.5–2 SD | `06_figures/figS1_thresholding/threshold_sensitivity_pca.m` (reads `zscored_data_06272024.mat`, written by `05_pca/check_pca_loadings.m`) |
-| Fig. S2: dominant connectivity pattern | Not included in this release; available from the corresponding author. |
 | Revision: PCA of the 250 VTA FC maps | `07_revision_analyses/vta_fc_pca.m`, `write_vta_fc_pc_maps.m`, `plot_vta_fc_pca_scree.m`, `check_fc_matrix_consistency.m` |
 | Revision: VTA distance vs FC similarity | `07_revision_analyses/vta_distance_vs_fc_similarity.m`, `plot_vta_distance_vs_fc_similarity.m` |
 | Revision: permutation null | `05_pca/rmap_pca.py` (single shuffle), `07_revision_analyses/permutation_null_pca.py` (5,000 shuffles), `compare_original_vs_permuted_spearman.py` / `compare_original_vs_permuted_pearson.py` |
-
-### VTAs (step 1): what the code computes
-
-`ea_gen_pseudovtas.m` works as follows:
-- **Seed points:** it takes 250 seed points at regular steps through the voxel list of the left-STN mask. Because the voxel list is in MATLAB index order, VTA IDs run roughly inferior to superior: ID correlates with centroid *z* at r = 0.95.
-- **Jitter:** each seed is moved by N(0, 0.5 mm) along each axis.
-- **Amplitude:** drawn from N(2.5, 0.5) mA, truncated at 0.
-- **E-field:** the Lead-DBS FastField standard e-field for a Medtronic 3389 lead, scaled to that amplitude.
-- **Binary VTA:** the e-field thresholded at the Lead-DBS `fastfield_ethresh` preference (0.2 V/mm = 200 V/m by default).
-
-The right-hemisphere VTAs (`r_vta_<id>`) are the left VTAs mirrored with Lead-DBS's non-linear left–right flip. `combine_bilateral_vtas.m` merges each left/right pair into one bilateral seed.
-
-### Improvement scores (step 3): what the code computes
-
-`ea_gen_pseudoimprovements.m` does the following for each sweet-spot *s* and VTA *v*:
-
-1. It finds the VTA voxels that lie within 1.5 × the sweet-spot voxel size of any non-zero sweet-spot voxel, using a KD-tree nearest-neighbour search in MNI mm.
-2. If there are none, the score is NaN. NaN scores are later set to 0, which acts as a neutral null.
-3. Otherwise the raw score is Σ (sweet-spot intensity × VTA value) over those voxels, divided by Σ VTA value over the remaining VTA voxels.
-
-The non-zero raw scores are then:
-- Gaussianized (`ea_normal`, Lead-DBS),
-- shifted so their minimum is 0,
-- rescaled to 0–100 by dividing by the maximum across all sweet-spots.
-
-Each side is computed separately: left VTAs against left sweet-spots, and right against right. The R-maps use the bilateral mean `I = (I_R + I_L)/2`, which is the file `improvement_scores_bilateral_mean.csv`.
 
 ---
 
